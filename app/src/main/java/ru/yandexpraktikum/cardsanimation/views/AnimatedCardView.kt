@@ -15,6 +15,9 @@ import ru.yandexpraktikum.cardsanimation.model.CardData
 import kotlin.math.cos
 import kotlin.math.sin
 
+private const val TRANSITION_DURATION_MS = 300L
+private const val ROTATION_DURATION_MS = 500L
+
 class AnimatedCardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -39,7 +42,7 @@ class AnimatedCardView @JvmOverloads constructor(
         cardView.cardElevation = (4 + index).toFloat() * resources.displayMetrics.density
     }
 
-    fun animateToRotation(targetRotation: Float, duration: Long = 300) {
+    fun animateToRotation(targetRotation: Float, duration: Long = ROTATION_DURATION_MS) {
         ObjectAnimator.ofFloat(this, "rotation", targetRotation).apply {
             this.duration = duration
             start()
@@ -61,7 +64,7 @@ class AnimatedCardView @JvmOverloads constructor(
 
         AnimatorSet().apply {
             playTogether(animatorX, animatorY)
-            duration = 300
+            duration = TRANSITION_DURATION_MS
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     onComplete?.invoke()
@@ -83,7 +86,7 @@ class AnimatedCardView @JvmOverloads constructor(
 
         AnimatorSet().apply {
             playTogether(animatorX, animatorY)
-            duration = 300
+            duration = TRANSITION_DURATION_MS
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     onComplete?.invoke()
@@ -95,7 +98,7 @@ class AnimatedCardView @JvmOverloads constructor(
 
     fun adjustToFinalPosition(finalRotation: Float, finalZOrder: Int, onComplete: () -> Unit) {
         ObjectAnimator.ofFloat(this, "rotation", rotation, finalRotation).apply {
-            duration = 400
+            duration = ROTATION_DURATION_MS
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     setStackPosition(finalZOrder)

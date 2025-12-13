@@ -8,6 +8,8 @@ import android.widget.FrameLayout
 import ru.yandexpraktikum.cardsanimation.model.CardData
 import kotlin.math.abs
 
+private const val THRESHOLD = 100f
+
 class AnimatedCardStackView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -38,15 +40,14 @@ class AnimatedCardStackView @JvmOverloads constructor(
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
             when (e2.action) {
                 MotionEvent.ACTION_UP -> {
-                    val threshold = 100f
                     val isVerticalDominant = abs(verticalDragOffset) > abs(horizontalDragOffset)
                     val isHorizontalDominant = abs(horizontalDragOffset) > abs(verticalDragOffset)
                     when {
-                        isVerticalDominant && abs(verticalDragOffset) > threshold -> {
+                        isVerticalDominant && abs(verticalDragOffset) > THRESHOLD -> {
                             isRotated = verticalDragOffset > 0
                             updateCardPositions()
                         }
-                        isHorizontalDominant && abs(horizontalDragOffset) > threshold -> {
+                        isHorizontalDominant && abs(horizontalDragOffset) > THRESHOLD -> {
                             handleHorizontalSwipe()
                         }
                     }

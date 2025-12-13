@@ -18,55 +18,61 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import ru.yandexpraktikum.cardsanimation.compose.CardSwapAnimationStep.STEP_1
+import ru.yandexpraktikum.cardsanimation.compose.CardSwapAnimationStep.STEP_2
+import ru.yandexpraktikum.cardsanimation.compose.CardSwapAnimationStep.STEP_3
 import ru.yandexpraktikum.cardsanimation.model.CardData
 import kotlin.math.cos
 import kotlin.math.sin
+
+private const val TRANSITION_DURATION_MS = 300
+private const val ROTATION_DURATION_MS = 500
 
 @Composable
 fun AnimatedCard(
     cardIndex: Int,
     cardData: CardData,
-    animationStep: Int,
+    animationStep: CardSwapAnimationStep,
     targetRotation: Float,
-    onAnimationStepComplete: (Int) -> Unit,
+    onAnimationStepComplete: (CardSwapAnimationStep) -> Unit,
 ) {
     val moveDistance = with(LocalDensity.current) { 50.dp.toPx() }
     val animatedRotation by animateFloatAsState(
         targetValue = targetRotation,
-        animationSpec = tween(durationMillis = 500),
+        animationSpec = tween(ROTATION_DURATION_MS),
         finishedListener = {
-            if (animationStep == 3) onAnimationStepComplete.invoke(animationStep)
+            if (animationStep == STEP_3) onAnimationStepComplete.invoke(animationStep)
         },
         label = "rotation"
     )
     val animatedTranslationX by animateFloatAsState(
         targetValue = when {
-            cardIndex == 0 && animationStep == 1 -> {
+            cardIndex == 0 && animationStep == STEP_1 -> {
                 val rotationRad = Math.toRadians(targetRotation.toDouble())
                 moveDistance * cos(rotationRad).toFloat()
             }
-            cardIndex == 0 && animationStep == 2 -> 0f
+            cardIndex == 0 && animationStep == STEP_2 -> 0f
             else -> 0f
         },
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(TRANSITION_DURATION_MS),
         finishedListener = {
-            if (animationStep == 1 || animationStep == 2) onAnimationStepComplete.invoke(animationStep)
+            if (animationStep == STEP_1 || animationStep == STEP_2) onAnimationStepComplete.invoke(animationStep)
         },
         label = "translationX"
     )
     val animatedTranslationY by animateFloatAsState(
         targetValue = when {
-            cardIndex == 0 && animationStep == 1 -> {
+            cardIndex == 0 && animationStep == STEP_1 -> {
                 val rotationRad = Math.toRadians(targetRotation.toDouble())
                 moveDistance * sin(rotationRad).toFloat()
             }
-            cardIndex == 0 && animationStep == 2 -> 0f
+            cardIndex == 0 && animationStep == STEP_2 -> 0f
             else -> 0f
         },
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(TRANSITION_DURATION_MS),
         label = "translationY"
     )
-    val shouldBringToFront = animationStep == 2 && cardIndex == 0
+    val shouldBringToFront = animationStep == STEP_2 && cardIndex == 0
 
     Card(
         modifier = Modifier
